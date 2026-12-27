@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
+  describeOrderStatus,
   escapeLikePattern,
   getAllowedNextStatuses,
   getDefaultNextStatus,
@@ -58,5 +59,36 @@ describe("diet and order state utilities", () => {
 
   it("escapes LIKE wildcards safely", () => {
     assert.equal(escapeLikePattern("50%_off\\deal"), "50\\%\\_off\\\\deal");
+  });
+
+  it("describes order status accurately without delivery claims for PLACED orders", () => {
+    assert.equal(
+      describeOrderStatus("PLACED"),
+      "Your order is active and has not been cancelled."
+    );
+    assert.equal(describeOrderStatus("ACCEPTED"), "Your order has been accepted by the restaurant.");
+    assert.equal(describeOrderStatus("PREPARING"), "Your order is being prepared.");
+    assert.equal(
+      describeOrderStatus("OUT_FOR_DELIVERY"),
+      "Your order is out for delivery and on its way."
+    );
+    assert.equal(describeOrderStatus("DELIVERED"), "Your order has been delivered.");
+    assert.equal(describeOrderStatus("CANCELLED"), "Your order has been cancelled.");
+  });
+
+  it("never uses delivery phrasing for PLACED or CANCELLED statuses", () => {
+    const placed = describeOrderStatus("PLACED");
+    const cancelled = describeOrderStatus("CANCELLED");
+    const preparing = describeOrderStatus("PREPARING");
+    assert.ok(!placed.includes("on its way"));
+    assert.ok(!placed.includes("dispatched"));
+    assert.ok(!placed.includes("out for delivery"));
+    assert.ok(!cancelled.includes("on its way"));
+    assert.ok(!cancelled.includes("dispatched"));
+    assert.ok(!cancelled.includes("out for delivery"));
+    assert.ok(!preparing.includes("on its way"));
+    assert.ok(!preparing.includes("dispatched"));
+    assert.ok(!preparing.includes("out for delivery"));
+    assert.ok(placed.includes("active and has not been cancelled"));
   });
 });

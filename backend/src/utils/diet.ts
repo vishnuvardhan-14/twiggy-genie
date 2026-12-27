@@ -91,6 +91,23 @@ export function getDefaultNextStatus(current: OrderStatus): OrderStatus | null {
   return ORDER_PROGRESSION[idx + 1];
 }
 
+export function describeOrderStatus(status: OrderStatus): string {
+  switch (status) {
+    case "PLACED":
+      return "Your order is active and has not been cancelled.";
+    case "ACCEPTED":
+      return "Your order has been accepted by the restaurant.";
+    case "PREPARING":
+      return "Your order is being prepared.";
+    case "OUT_FOR_DELIVERY":
+      return "Your order is out for delivery and on its way.";
+    case "DELIVERED":
+      return "Your order has been delivered.";
+    case "CANCELLED":
+      return "Your order has been cancelled.";
+  }
+}
+
 export function escapeLikePattern(raw: string): string {
   return raw.replace(/[\\%_]/g, "\\$&");
 }
