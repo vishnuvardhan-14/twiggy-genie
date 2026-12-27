@@ -7,6 +7,7 @@ interface HeaderProps {
   email?: string;
   itemCount: number;
   onCartClick: () => void;
+  onAddressesClick: () => void;
   onLogout: () => void;
 }
 
@@ -29,6 +30,7 @@ export const Header: React.FC<HeaderProps> = ({
   email,
   itemCount,
   onCartClick,
+  onAddressesClick,
   onLogout,
 }) => {
   const diet = dietStyle[profile?.diet || 'veg'] || dietStyle.veg;
@@ -84,6 +86,15 @@ export const Header: React.FC<HeaderProps> = ({
               {itemCount}
             </span>
           )}
+        </button>
+
+        <button
+          onClick={onAddressesClick}
+          className="flex items-center gap-1.5 rounded-xl border border-stone-200 bg-white hover:bg-orange-50 hover:border-orange-200 px-3 py-2 text-sm font-medium text-stone-600 hover:text-orange-600 transition-colors"
+          aria-label="Manage addresses"
+        >
+          <MapPin className="w-4 h-4" />
+          <span className="hidden sm:inline">Addresses</span>
         </button>
 
         <button

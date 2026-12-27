@@ -6,6 +6,7 @@ import { Header } from './components/Header';
 import { ChatArea } from './components/ChatArea';
 import { ChatInput } from './components/ChatInput';
 import { CartSidebar } from './components/CartSidebar';
+import { AddressManager } from './components/AddressManager';
 import { ChatMessage, UserProfile, Cart, User } from './types';
 
 export default function App() {
@@ -18,6 +19,8 @@ export default function App() {
   const [cart, setCart] = useState<Cart | null>(null);
   const [cartOpen, setCartOpen] = useState(false);
   const [updatingItem, setUpdatingItem] = useState<string | null>(null);
+  const [addressesOpen, setAddressesOpen] = useState(false);
+  const [selectedAddressId, setSelectedAddressId] = useState<string | null>(localStorage.getItem('twiggy_address_id'));
 
   useEffect(() => {
     if (isAuthenticated) {
@@ -58,7 +61,7 @@ export default function App() {
     setMessages((prev) => [...prev, assistantMsg]);
 
     try {
-      for await (const chunk of chatClient.chatStream(token, history, profile || undefined)) {
+      for await (const chunk of chatClient.chatStream(token, history, profile || undefined, selectedAddressId)) {
         if (chunk.type === 'content') {
           assistantMsg.content += chunk.data;
           setMessages((prev) => prev.map((m) => (m.id === assistantMsg.id ? { ...assistantMsg } : m)));
@@ -135,6 +138,7 @@ export default function App() {
         email={user?.email}
         itemCount={itemCount}
         onCartClick={() => setCartOpen(true)}
+        onAddressesClick={() => setAddressesOpen(true)}
         onLogout={handleLogout}
       />
       <div className="flex-1 flex overflow-hidden">
@@ -149,6 +153,16 @@ export default function App() {
           updatingItem={updatingItem}
           onUpdateQty={handleUpdateQty}
           onRemove={handleRemoveItem}
+        />
+        <AddressManager
+          open={addressesOpen}
+          onClose={() => setAddressesOpen(false)}
+          selectedId={selectedAddressId}
+          onSelect={(id) => {
+            setSelectedAddressId(id || null);
+            if (id) localStorage.setItem('twiggy_address_id', id);
+            else localStorage.removeItem('twiggy_address_id');
+          }}
         />
       </div>
     </div>

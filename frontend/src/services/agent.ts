@@ -13,7 +13,8 @@ export class ServerChatClient {
   async *chatStream(
     token: string,
     messages: Array<{ role: string; content: string }>,
-    userProfile?: UserProfile
+    userProfile?: UserProfile,
+    selectedAddressId?: string | null
   ): AsyncGenerator<{ type: 'content' | 'tool' | 'done' | 'error'; data: any }> {
     const response = await fetch(`${this.apiUrl}/api/chat`, {
       method: 'POST',
@@ -21,7 +22,7 @@ export class ServerChatClient {
         'Content-Type': 'application/json',
         'Authorization': `Bearer ${token}`,
       },
-      body: JSON.stringify({ messages, userProfile }),
+      body: JSON.stringify({ messages, userProfile, selectedAddressId }),
     });
 
     if (!response.ok) {

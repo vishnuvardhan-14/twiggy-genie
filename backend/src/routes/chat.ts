@@ -48,7 +48,7 @@ export function createChatRouter(_db: DbPool, requireAuth: any): Router {
 
   router.post("/", requireAuth, async (req: any, res): Promise<any> => {
     try {
-      const { messages, userProfile } = req.body;
+      const { messages, userProfile, selectedAddressId } = req.body;
       const bearerToken = extractBearerToken(req.headers.authorization);
       const mcpServerUrl = process.env.MCP_SERVER_URL || "http://localhost:4100/mcp";
       if (!bearerToken) {
@@ -83,7 +83,7 @@ export function createChatRouter(_db: DbPool, requireAuth: any): Router {
 
         const systemPrompt = {
           role: "system" as const,
-          content: `You are Twiggy Genie, an expert food-ordering AI assistant. Help user search restaurants, view menus, manage cart, preview and place orders. Respect diet (${userProfile?.diet || 'none'}), allergens (${userProfile?.allergens?.join(', ') || 'none'}), budget (₹${userProfile?.budgetInr || 1000}). Always preview before placing. To set an item's quantity to an exact number, call add_to_cart with mode='set' (sets exact quantity); use add_to_cart with mode='add' (default) only to add new items. If the restaurant and dish are already known from the conversation, do NOT search restaurants or fetch the menu again. After a successful cart update, call view_cart exactly once to verify, then respond. Never call the same tool more than once for the same request. Do not repeat tool calls.`,
+          content: `You are Twiggy Genie, an expert food-ordering AI assistant. Help user search restaurants, view menus, manage cart, preview and place orders. Respect diet (${userProfile?.diet || 'none'}), allergens (${userProfile?.allergens?.join(', ') || 'none'}), budget (₹${userProfile?.budgetInr || 1000}). Always preview before placing. To set an item's quantity to an exact number, call add_to_cart with mode='set' (sets exact quantity); use add_to_cart with mode='add' (default) only to add new items. If the restaurant and dish are already known from the conversation, do NOT search restaurants or fetch the menu again. After a successful cart update, call view_cart exactly once to verify, then respond. Never call the same tool more than once for the same request. Do not repeat tool calls. ${selectedAddressId ? `Use this delivery addressId for preview_order: ${selectedAddressId}.` : 'If the user has no saved address, ask them to add one first.'}`,
         };
 
         let currentMessages: any[] = [systemPrompt, ...messages.map((m: any) => ({

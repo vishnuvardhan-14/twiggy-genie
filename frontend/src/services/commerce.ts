@@ -69,10 +69,20 @@ export class CommerceService {
     return res.data;
   }
 
+  public static async updateAddress(addressId: string, address: Partial<Omit<Address, 'id'>>): Promise<Address> {
+    const res = await axios.patch(`${API_BASE}/addresses/${addressId}`, address, this.headers());
+    return res.data;
+  }
+
+  public static async deleteAddress(addressId: string): Promise<void> {
+    await axios.delete(`${API_BASE}/addresses/${addressId}`, this.headers());
+  }
+
   public static async getCart(): Promise<Cart> {
     const res = await axios.get(`${API_BASE}/cart`, this.headers());
     return res.data;
   }
+
 
   public static async updateCartItem(dishId: string, quantity: number): Promise<Cart> {
     const res = await axios.patch(
