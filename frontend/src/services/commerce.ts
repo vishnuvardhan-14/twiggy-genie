@@ -61,7 +61,7 @@ export class CommerceService {
 
   public static async getAddresses(): Promise<Address[]> {
     const res = await axios.get(`${API_BASE}/addresses`, this.headers());
-    return res.data;
+    return res.data?.addresses || [];
   }
 
   public static async addAddress(address: Omit<Address, 'id'>): Promise<Address> {
